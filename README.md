@@ -1,12 +1,9 @@
 # puzjs
 
-`puzjs` is a small, zero-runtime-dependency TypeScript toolkit for Across Lite
-`.puz` files. It parses, validates, edits, writes, and scrambles puzzles without
-requiring Node-specific APIs. The same package works from TypeScript or plain
-JavaScript in modern browsers and Node.js 18+.
-
-> This repository is currently private and publication is intentionally
-> deferred. The unscoped `puzjs` name is already registered on npm.
+`@petermonky/puzjs` is a small, zero-runtime-dependency TypeScript toolkit for
+Across Lite `.puz` files. It parses, validates, edits, writes, and scrambles
+puzzles without requiring Node-specific APIs. The same package works from
+TypeScript or plain JavaScript in modern browsers and Node.js 18+.
 
 ## What it supports
 
@@ -24,15 +21,14 @@ The format has no official normative specification. Typed support covers the
 established extensions above; unknown and nonstandard records, including
 `META` and `CHKD`, remain available through the raw extension API.
 
-## Install and build
+## Install
 
 ```sh
-npm install
-npm run build
+npm install @petermonky/puzjs
 ```
 
-The build emits ESM, CommonJS, source maps, and TypeScript declarations. There
-are no runtime dependencies.
+The package includes ESM, CommonJS, source maps, and TypeScript declarations.
+There are no runtime dependencies.
 
 ## Parse, inspect, edit, and write
 
@@ -42,7 +38,7 @@ import {
   parsePuz,
   setCellFill,
   writePuz,
-} from "puzjs";
+} from "@petermonky/puzjs";
 
 const input = new Uint8Array(await file.arrayBuffer());
 const { document, diagnostics } = parsePuz(input);
@@ -84,7 +80,7 @@ their complete diagnostic list through `PuzValidationError.diagnostics`.
 ## Create a puzzle
 
 ```ts
-import { createPuz, writePuz } from "puzjs";
+import { createPuz, writePuz } from "@petermonky/puzjs";
 
 const puzzle = createPuz({
   width: 3,
@@ -114,7 +110,7 @@ for a normal block, `:` for a diagramless block, and `-` for an empty fill.
 Multi-character answers belong in the rebus extensions:
 
 ```ts
-import { getRebus, setRebusFill, setRebusSolution } from "puzjs";
+import { getRebus, setRebusFill, setRebusSolution } from "@petermonky/puzjs";
 
 const withRebus = setRebusSolution(puzzle, 4, "HEART");
 const solvedRebus = setRebusFill(withRebus, 4, "HEART");
@@ -136,7 +132,7 @@ import {
   getTimer,
   setCellMarkup,
   setTimer,
-} from "puzjs";
+} from "@petermonky/puzjs";
 
 const marked = setCellMarkup(puzzle, 0, GridMarkup.Circled);
 const timed = setTimer(marked, { elapsedSeconds: 95, running: false });
@@ -163,7 +159,7 @@ import {
   scrambleString,
   unlockSolution,
   unscrambleString,
-} from "puzjs";
+} from "@petermonky/puzjs";
 
 scrambleString("AEBFCDG", 1234); // "MLOOPKJ"
 unscrambleString("MLOOPKJ", 1234); // "AEBFCDG"
@@ -231,11 +227,13 @@ reverse-engineered references, not an official normative specification.
 ## Development
 
 ```sh
+npm install
 npm run typecheck
 npm run lint
 npm test
 npm run build
 npm run pack:check
+npm run release:check
 ```
 
 The test corpus uses original synthetic puzzles and published scrambling
