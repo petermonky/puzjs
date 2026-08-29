@@ -403,10 +403,10 @@ function cibBytes(document: PuzDocument): Uint8Array {
   return result;
 }
 
-export function computeDocumentChecksums(
+function computeChecksumsFromEncodedStrings(
   document: PuzDocument,
-  version = document.header.version,
-  encoded = encodeStrings(document, version),
+  version: string,
+  encoded: EncodedStrings,
 ): PuzChecksums {
   const cib = cibBytes(document);
   const solution = baseGridToBytes(document.solution, "solution");
@@ -417,6 +417,24 @@ export function computeDocumentChecksums(
     global: computeGlobalChecksum(cib, solution, fill, text),
     masked: computeMaskedChecksums(cib, solution, fill, text),
   };
+}
+
+/**
+ * Compute the CIB, global, and masked checksums for a document as it would be
+ * encoded under the selected file version.
+ *
+ * This does not mutate the document or compare the result with stored header
+ * values.
+ */
+export function computeDocumentChecksums(
+  document: PuzDocument,
+  version = document.header.version,
+): PuzChecksums {
+  return computeChecksumsFromEncodedStrings(
+    document,
+    version,
+    encodeStrings(document, version),
+  );
 }
 
 function validateCoreStructure(document: PuzDocument): PuzDiagnostic[] {
@@ -706,6 +724,15 @@ function chooseBestHeaderCandidate(
   return best;
 }
 
+/**
+ * Parse an Across Lite `.puz` byte sequence into an immutable-style document.
+ *
+ * Validation defaults to `"report"`. Structural impossibilities throw even
+ * when validation is disabled; recoverable defects are returned as diagnostics.
+ *
+ * @throws {PuzParseError} When mandatory binary structure cannot be decoded.
+ * @throws {PuzValidationError} When `validation: "strict"` finds an error.
+ */
 export function parsePuz(
   input: PuzBinaryInput,
   options: ParsePuzOptions = {},
@@ -950,6 +977,16 @@ function buildExtensionBytes(
   return { bytes: concatBytes(parts), extensions: updated };
 }
 
+/**
+ * Serialize a document, normalize its core checksums, and return both the bytes
+ * and the normalized document that was written.
+ *
+ * Windows-1252 text that requires Unicode automatically upgrades to version
+ * 2.0 unless an incompatible explicit output version was requested.
+ *
+ * @throws {PuzValidationError} When core invariants or strict validation fail.
+ * @throws {PuzEncodingError} When requested output encoding cannot represent the data.
+ */
 export function writePuz(
   inputDocument: PuzDocument,
   options: WritePuzOptions = {},
@@ -979,7 +1016,7 @@ export function writePuz(
     ...inputDocument,
     header: { ...inputDocument.header, version },
   };
-  const checksums = computeDocumentChecksums(
+  const checksums = computeChecksumsFromEncodedStrings(
     documentForChecksum,
     version,
     strings,
@@ -1067,6 +1104,13 @@ export function writePuz(
   return { bytes, document, diagnostics };
 }
 
+/**
+ * Validate encoded bytes or a document without throwing.
+ *
+ * Byte input includes stored core-checksum verification. Document input checks
+ * logical invariants and raw extension records because immutable edits retain
+ * historical header checksum values until {@link writePuz} runs.
+ */
 export function validatePuz(
   input: PuzBinaryInput | PuzDocument,
 ): readonly PuzDiagnostic[] {

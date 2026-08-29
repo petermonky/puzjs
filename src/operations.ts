@@ -65,10 +65,19 @@ function compatibilityDiagnostics(
   return diagnostics;
 }
 
+/** Return whether the locked-solution bit is set. */
 export function isSolutionLocked(document: PuzDocument): boolean {
   return (document.header.solutionState & SolutionState.Locked) !== 0;
 }
 
+/**
+ * Obfuscate the base solution with an Across Lite key and set the locked bit.
+ *
+ * Rebus and other extensions are retained unchanged. Compatibility concerns
+ * such as zero-containing keys are returned as warnings.
+ *
+ * @throws {PuzOperationError} When the key or solution grid cannot be scrambled.
+ */
 export function lockSolution(
   document: PuzDocument,
   key: PuzKey,
@@ -133,6 +142,12 @@ export function lockSolution(
   };
 }
 
+/**
+ * Attempt to unlock a document and verify the candidate plaintext checksum.
+ *
+ * A wrong key returns the original document unchanged. Successful verification
+ * is collision-prone and is not cryptographic proof of the key.
+ */
 export function unlockSolution(
   document: PuzDocument,
   key: PuzKey,
@@ -200,6 +215,7 @@ export function unlockSolution(
   };
 }
 
+/** Return whether at least one playable cell lacks a complete user entry. */
 export function fillHasBlanks(document: PuzDocument): boolean {
   const progress = getProgress(document);
   return progress.filled < progress.playable;

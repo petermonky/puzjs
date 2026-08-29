@@ -71,6 +71,12 @@ function cloneExtension(extension: PuzExtensionRecord): PuzExtensionRecord {
   };
 }
 
+/**
+ * Create a new `.puz` document from base-grid data and clue strings.
+ *
+ * Empty fill cells default to `-`; block markers are copied from the solution.
+ * The returned header checksums are normalized when {@link writePuz} is called.
+ */
 export function createPuz(initializer: PuzInitializer): PuzDocument {
   assertDimensions(initializer.width, initializer.height);
   const size = initializer.width * initializer.height;
@@ -158,6 +164,7 @@ export function createPuz(initializer: PuzInitializer): PuzDocument {
   };
 }
 
+/** Return a document with the selected metadata fields replaced. */
 export function setMetadata(
   document: PuzDocument,
   metadata: Partial<PuzMetadata>,
@@ -171,6 +178,7 @@ export function setMetadata(
   };
 }
 
+/** Replace the ordered `.puz` clue strings without mutating the source document. */
 export function setClues(
   document: PuzDocument,
   clues: readonly string[],
@@ -182,6 +190,7 @@ export function setClues(
   return { ...document, clues: [...clues] };
 }
 
+/** Replace the one-byte-per-cell base solution grid. */
 export function setSolution(
   document: PuzDocument,
   solution: string,
@@ -190,11 +199,17 @@ export function setSolution(
   return { ...document, solution };
 }
 
+/** Replace the one-byte-per-cell base fill grid. */
 export function setFill(document: PuzDocument, fill: string): PuzDocument {
   assertGrid("fill", fill, document.width * document.height);
   return { ...document, fill };
 }
 
+/**
+ * Replace one base-grid fill cell.
+ *
+ * Use {@link setRebusFill} for a multi-character user entry.
+ */
 export function setCellFill(
   document: PuzDocument,
   index: number,
@@ -227,10 +242,12 @@ export function setCellFill(
   };
 }
 
+/** Clear playable cells to `-` while retaining solution block markers. */
 export function clearFill(document: PuzDocument): PuzDocument {
   return { ...document, fill: defaultFill(document.solution) };
 }
 
+/** Replace the raw 16-bit puzzle-type field. */
 export function setPuzzleType(
   document: PuzDocument,
   puzzleType: number,
@@ -244,6 +261,7 @@ export function setPuzzleType(
   };
 }
 
+/** Replace the raw 16-bit solution-state bitfield. */
 export function setSolutionState(
   document: PuzDocument,
   solutionState: number,

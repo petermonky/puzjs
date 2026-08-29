@@ -2,6 +2,7 @@ import { MASK_STRING } from "./constants.js";
 import type { PuzBinaryInput } from "./types.js";
 import { normalizeBinaryInput } from "./binary.js";
 
+/** Individual checksum components stored through the `ICHEATED` mask. */
 export interface PuzComponentChecksums {
   readonly cib: number;
   readonly solution: number;
@@ -22,6 +23,7 @@ export function checksumRegion(input: PuzBinaryInput, initial = 0): number {
   return checksum;
 }
 
+/** Checksum several byte regions as one continuous sequence. */
 export function checksumRegions(
   regions: Iterable<PuzBinaryInput>,
   initial = 0,
@@ -31,6 +33,7 @@ export function checksumRegions(
   return checksum;
 }
 
+/** Compute the CIB, solution, fill, and text checksum components. */
 export function computeComponentChecksums(
   cib: PuzBinaryInput,
   solution: PuzBinaryInput,
@@ -45,6 +48,7 @@ export function computeComponentChecksums(
   };
 }
 
+/** Compute the global checksum across CIB, solution, fill, and text bytes. */
 export function computeGlobalChecksum(
   cib: PuzBinaryInput,
   solution: PuzBinaryInput,
@@ -76,6 +80,7 @@ export function maskChecksums(
   return masked;
 }
 
+/** Compute the eight masked component-checksum bytes written to the header. */
 export function computeMaskedChecksums(
   cib: PuzBinaryInput,
   solution: PuzBinaryInput,

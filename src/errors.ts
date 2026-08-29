@@ -1,5 +1,6 @@
 import type { PuzDiagnostic } from "./types.js";
 
+/** Base class for all errors raised by puzjs. */
 export class PuzError extends Error {
   constructor(message: string) {
     super(message);
@@ -7,6 +8,7 @@ export class PuzError extends Error {
   }
 }
 
+/** A mandatory binary structure could not be decoded. */
 export class PuzParseError extends PuzError {
   readonly offset?: number;
 
@@ -16,6 +18,7 @@ export class PuzParseError extends PuzError {
   }
 }
 
+/** Strict validation or serialization rejected one or more diagnostics. */
 export class PuzValidationError extends PuzError {
   readonly diagnostics: readonly PuzDiagnostic[];
 
@@ -25,5 +28,7 @@ export class PuzValidationError extends PuzError {
   }
 }
 
+/** Text or a binary field cannot be represented in the requested encoding. */
 export class PuzEncodingError extends PuzError {}
+/** An immutable document operation received invalid input or state. */
 export class PuzOperationError extends PuzError {}

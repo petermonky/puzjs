@@ -25,6 +25,7 @@ const KNOWN_MARKUP_MASK =
   GridMarkup.Revealed |
   GridMarkup.Circled;
 
+/** Optional raw framing values for extension creation and replacement. */
 export interface ExtensionWriteOptions {
   readonly checksum?: number;
   readonly terminator?: number;
@@ -43,7 +44,11 @@ export function getExtensions(
     : document.extensions.filter((extension) => extension.tag === tag);
 }
 
-/** Append a raw record exactly, or append a conventional record from a tag and payload. */
+/**
+ * Append an exact raw record or a conventional record from a tag and payload.
+ *
+ * The tag/payload overload computes the checksum unless one is supplied.
+ */
 export function appendExtension(
   document: PuzDocument,
   record: PuzExtensionRecord,
@@ -68,7 +73,11 @@ export function appendExtension(
   return withExtensions(document, [...document.extensions, record]);
 }
 
-/** Replace the last record with this tag, appending it when no such record exists. */
+/**
+ * Replace the last raw record with the same tag, or append when none exists.
+ *
+ * Typed setters use stricter last-well-formed selection rules.
+ */
 export function updateExtension(
   document: PuzDocument,
   record: PuzExtensionRecord,
@@ -227,6 +236,7 @@ export function getMarkup(document: PuzDocument): Uint8Array {
   );
 }
 
+/** Return the effective raw GEXT markup byte for one cell. */
 export function getCellMarkup(document: PuzDocument, cellIndex: number): number {
   assertCellIndex(document, cellIndex);
   return getMarkup(document)[cellIndex] ?? 0;
@@ -257,6 +267,11 @@ export function getTimer(document: PuzDocument): PuzTimer | undefined {
   return selectParsedExtension(document, ExtensionTag.Timer, parseTimer);
 }
 
+/**
+ * Set elapsed time and running state in the effective LTIM record.
+ *
+ * The numeric overload accepts elapsed seconds and an optional running flag.
+ */
 export function setTimer(document: PuzDocument, timer: PuzTimer): PuzDocument;
 export function setTimer(
   document: PuzDocument,
@@ -280,6 +295,7 @@ export function setTimer(
   );
 }
 
+/** Remove every LTIM record. */
 export function removeTimer(document: PuzDocument): PuzDocument {
   return removeExtensions(document, ExtensionTag.Timer);
 }

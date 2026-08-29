@@ -15,6 +15,7 @@ import type {
   PuzProgress,
 } from "./types.js";
 
+/** Return whether a base-grid value is a normal or diagramless block marker. */
 export function isBlock(value: string | undefined): boolean {
   return value === BLOCK || value === DIAGRAMLESS_BLOCK;
 }
@@ -57,6 +58,12 @@ function resolvedValues(document: PuzDocument): {
   return { solution, fill };
 }
 
+/**
+ * Return one resolved cell by zero-based row and column.
+ *
+ * Rebus solutions, user rebus fill, and markup are included when present.
+ * @throws {RangeError} When the coordinates are outside the grid.
+ */
 export function getCell(
   document: PuzDocument,
   row: number,
@@ -76,6 +83,7 @@ export function getCell(
   };
 }
 
+/** Return every resolved cell in row-major order. */
 export function getCells(document: PuzDocument): readonly PuzCell[] {
   const resolved = resolvedValues(document);
   const markup = getMarkup(document);
@@ -94,6 +102,7 @@ export function getCells(document: PuzDocument): readonly PuzCell[] {
   return cells;
 }
 
+/** Return resolved cells grouped into top-to-bottom rows. */
 export function getRows(document: PuzDocument): readonly (readonly PuzCell[])[] {
   const cells = getCells(document);
   const rows: PuzCell[][] = [];
@@ -103,6 +112,7 @@ export function getRows(document: PuzDocument): readonly (readonly PuzCell[])[] 
   return rows;
 }
 
+/** Return resolved cells grouped into left-to-right columns. */
 export function getColumns(
   document: PuzDocument,
 ): readonly (readonly PuzCell[])[] {
@@ -137,6 +147,11 @@ function wordCells(
   return cells;
 }
 
+/**
+ * Derive numbered Across and Down entries from the block pattern.
+ *
+ * Starts are scanned row-major, with Across before Down at a shared start.
+ */
 export function getEntries(document: PuzDocument): readonly PuzEntry[] {
   const entries: PuzEntry[] = [];
   const resolved = resolvedValues(document);
@@ -184,14 +199,17 @@ export function getEntries(document: PuzDocument): readonly PuzEntry[] {
   return entries;
 }
 
+/** Return only the derived Across entries. */
 export function getAcrossEntries(document: PuzDocument): readonly PuzEntry[] {
   return getEntries(document).filter((entry) => entry.direction === "across");
 }
 
+/** Return only the derived Down entries. */
 export function getDownEntries(document: PuzDocument): readonly PuzEntry[] {
   return getEntries(document).filter((entry) => entry.direction === "down");
 }
 
+/** Summarize filled playable cells, including complete user rebus entries. */
 export function getProgress(document: PuzDocument): PuzProgress {
   const resolved = resolvedValues(document);
   const rebus = getRebus(document);
@@ -242,6 +260,12 @@ function lockedChecksumInput(
   return result;
 }
 
+/**
+ * Check the current fill against plaintext answers or a locked checksum.
+ *
+ * Locked checks are collision-prone 16-bit verification, not proof of a unique
+ * answer. Rebus values remain eligible for exact plaintext comparison.
+ */
 export function checkFill(document: PuzDocument): PuzCheckResult {
   if ((document.header.solutionState & SolutionState.NotProvided) !== 0) {
     return { status: "unavailable", verification: "none" };
