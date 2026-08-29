@@ -86,7 +86,7 @@ describe("published package", () => {
           writePuz,
           type PuzDocument,
           type PuzWriteResult
-        } from "puzjs";
+        } from "@petermonky/puzjs";
 
         const document: PuzDocument = createPuz({
           width: 3,
@@ -104,7 +104,7 @@ describe("published package", () => {
         {
           compilerOptions: {
             paths: {
-              puzjs: [join(packageRoot, "dist/index.d.ts")],
+              "@petermonky/puzjs": [join(packageRoot, "dist/index.d.ts")],
             },
             target: "ES2020",
             module: "ESNext",
@@ -138,7 +138,7 @@ describe("published package", () => {
       platform: "browser",
       stdin: {
         contents: `
-          import { createPuz, getEntries } from "puzjs";
+          import { createPuz, getEntries } from "@petermonky/puzjs";
           const puzzle = createPuz({
             width: 3,
             height: 3,
@@ -167,6 +167,7 @@ describe("published package", () => {
 
     expect(paths).toContain("package.json");
     expect(paths).toContain("README.md");
+    expect(paths).toContain("CHANGELOG.md");
     expect(paths).toContain("LICENSE");
     expect(paths).toContain("dist/index.js");
     expect(paths).toContain("dist/index.cjs");
@@ -175,10 +176,23 @@ describe("published package", () => {
     expect(paths.every((path) => !path.startsWith("test/"))).toBe(true);
   });
 
-  it("has no runtime dependencies", () => {
+  it("has publishable metadata and no runtime dependencies", () => {
     const manifest = JSON.parse(
       readFileSync(join(packageRoot, "package.json"), "utf8"),
-    ) as { dependencies?: Record<string, string> };
+    ) as {
+      name?: string;
+      private?: boolean;
+      dependencies?: Record<string, string>;
+      publishConfig?: { access?: string; registry?: string };
+      repository?: { url?: string };
+    };
+    expect(manifest.name).toBe("@petermonky/puzjs");
+    expect(manifest.private).not.toBe(true);
+    expect(manifest.publishConfig).toEqual({
+      access: "public",
+      registry: "https://registry.npmjs.org/",
+    });
+    expect(manifest.repository?.url).toContain("github.com/petermonky/puzjs");
     expect(manifest.dependencies ?? {}).toEqual({});
   });
 });
